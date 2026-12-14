@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: custodymesh-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:custodymesh}}
+    username: ${APP_DB_USER:custodymesh_app}
+    password: ${APP_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    url: ${FLYWAY_DB_URL:${DB_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:custodymesh}}}
+    user: ${FLYWAY_DB_USER:${POSTGRES_USER:custodymesh_owner}}
+    password: ${FLYWAY_DB_PASSWORD:${POSTGRES_PASSWORD}}
+    placeholders:
+      app_db_user: ${APP_DB_USER:custodymesh_app}
+      app_db_password: ${APP_DB_PASSWORD}
+
+server:
+  port: ${SERVER_PORT:8080}
+

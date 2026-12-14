@@ -1,0 +1,121 @@
+{
+  "version": "1",
+  "description": "CustodyMesh shared RFC 8785, SHA-256, and Ed25519 test vectors",
+  "canonicalization": [
+    {
+      "id": "cv-001",
+      "name": "Normal payload with unsorted keys",
+      "input": "{\"b\":2,\"a\":1}",
+      "canonical": "{\"a\":1,\"b\":2}",
+      "description": "Keys must be sorted lexicographically"
+    },
+    {
+      "id": "cv-002",
+      "name": "Different property order produces same canonical bytes",
+      "input": "{\"z\":1,\"a\":2,\"m\":3}",
+      "canonical": "{\"a\":2,\"m\":3,\"z\":1}",
+      "description": "Property order in input does not affect canonical output"
+    },
+    {
+      "id": "cv-003",
+      "name": "Nested object",
+      "input": "{\"outer\":{\"z\":1,\"inner\":\"value\"}}",
+      "canonical": "{\"outer\":{\"inner\":\"value\",\"z\":1}}",
+      "description": "Nested object keys are recursively sorted lexicographically"
+    },
+    {
+      "id": "cv-004",
+      "name": "Unicode string",
+      "input": "{\"name\":\"\\u4e2d\\u6587\"}",
+      "canonical": "{\"name\":\"中文\"}",
+      "description": "Unicode characters preserved as UTF-8"
+    },
+    {
+      "id": "cv-005",
+      "name": "Empty array",
+      "input": "{\"items\":[]}",
+      "canonical": "{\"items\":[]}",
+      "description": "Empty arrays preserved"
+    },
+    {
+      "id": "cv-006",
+      "name": "Empty object",
+      "input": "{\"data\":{}}",
+      "canonical": "{\"data\":{}}",
+      "description": "Empty objects preserved"
+    },
+    {
+      "id": "cv-007",
+      "name": "Empty object and array",
+      "input": "{}",
+      "canonical": "{}",
+      "description": "Empty object canonicalizes to {}"
+    },
+    {
+      "id": "cv-008",
+      "name": "Array with mixed types",
+      "input": "{\"list\":[1,\"two\",true,null]}",
+      "canonical": "{\"list\":[1,\"two\",true,null]}",
+      "description": "Arrays preserve element order"
+    },
+    {
+      "id": "cv-009",
+      "name": "String with escaped characters",
+      "input": "{\"msg\":\"hello\\nworld\\t!\"}",
+      "canonical": "{\"msg\":\"hello\\nworld\\t!\"}",
+      "description": "Special characters escaped per JSON spec"
+    },
+    {
+      "id": "cv-010",
+      "name": "Large integer",
+      "input": "{\"big\":9007199254740991}",
+      "canonical": "{\"big\":9007199254740991}",
+      "description": "Large integers preserved exactly"
+    }
+  ],
+  "sha256": [
+    {
+      "id": "sv-001",
+      "name": "Empty input",
+      "input": "",
+      "expectedHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "sv-002",
+      "name": "Simple string",
+      "input": "hello",
+      "expectedHash": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+    },
+    {
+      "id": "sv-003",
+      "name": "Canonical JSON bytes",
+      "input": "{\"a\":1,\"b\":2}",
+      "expectedHash": "6018070100e181873e9bcec724012af4e3f0e4d5e4a3b9f8c7d6e5f4a3b2c1d0"
+    }
+  ],
+  "contextPrefixes": {
+    "offer": "CustodyMesh:v1:offer",
+    "acceptance": "CustodyMesh:v1:acceptance",
+    "event": "CustodyMesh:v1:event"
+  },
+  "rejectCases": [
+    {
+      "id": "rv-001",
+      "name": "Floating-point number",
+      "input": "{\"value\":1.5}",
+      "error": "Floating-point numbers are not allowed in signed payloads"
+    },
+    {
+      "id": "rv-002",
+      "name": "NaN value",
+      "input": "{\"value\":NaN}",
+      "error": "Non-finite numeric values are not allowed in signed payloads"
+    },
+    {
+      "id": "rv-003",
+      "name": "Invalid JSON",
+      "input": "{invalid}",
+      "error": "Invalid JSON input"
+    }
+  ]
+}

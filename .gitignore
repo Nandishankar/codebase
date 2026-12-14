@@ -1,0 +1,38 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.jks
+
+# Java / Maven / Gradle
+backend/target/
+backend/build/
+backend/.gradle/
+*.class
+*.log
+
+# Node / Frontend / Verifier
+node_modules/
+frontend/dist/
+frontend/dev-dist/
+verifier/dist/
+coverage/
+*.tsbuildinfo
+
+# Local runtime data & test artifacts
+storage/
+uploads/
+playwright-report/
+test-results/
+
