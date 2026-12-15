@@ -33,7 +33,7 @@ public class CustodyEvent {
     @Column(name = "event_hash", nullable = false, length = 64)
     private String eventHash;
 
-    @Column(name = "body_json", nullable = false, columnDefinition = "jsonb")
+    @Column(name = "body_json", nullable = false)
     private String bodyJson;
 
     @Column(name = "received_at", nullable = false, updatable = false)

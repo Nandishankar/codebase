@@ -81,4 +81,7 @@ public class Asset {
     public Instant getCreatedAt() { return createdAt; }
 
     public void setStatus(String status) { this.status = status; }
+
+    public void setHeadSeq(long headSeq) { this.headSeq = headSeq; }
+    public void setHeadHash(String headHash) { this.headHash = headHash; }
 }

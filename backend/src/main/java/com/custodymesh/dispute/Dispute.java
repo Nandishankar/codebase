@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Dispute raised against a transfer or asset. */
+/** A user-filed dispute over a custody conflict or transfer. */
 @Entity
 @Table(name = "disputes")
 public class Dispute {
@@ -18,38 +18,36 @@ public class Dispute {
     @Column(name = "asset_id", nullable = false)
     private UUID assetId;
 
-    @Column(name = "transfer_id")
-    private UUID transferId;
+    @Column(name = "filed_by", nullable = false)
+    private UUID filedBy;
 
-    @Column(name = "raised_by", nullable = false)
-    private UUID raisedBy;
+    @Column(length = 255, nullable = false)
+    private String reason;
 
-    @Column(nullable = false, length = 32)
-    private String status;
+    @Column(name = "resolution", length = 1024)
+    private String resolution;
 
-    @Column(nullable = false)
-    private String title;
+    @Column(name = "resolved_by")
+    private UUID resolvedBy;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
-    private String description;
+    @Column(name = "resolved_at")
+    private Instant resolvedAt;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(name = "closed_at")
-    private Instant closedAt;
+    @Column(nullable = false, length = 20)
+    private String status;
 
     protected Dispute() {
     }
 
-    public Dispute(UUID orgId, UUID assetId, UUID transferId, UUID raisedBy, String title, String description) {
+    public Dispute(UUID orgId, UUID assetId, UUID filedBy, String reason) {
         this.orgId = orgId;
         this.assetId = assetId;
-        this.transferId = transferId;
-        this.raisedBy = raisedBy;
+        this.filedBy = filedBy;
+        this.reason = reason;
         this.status = "OPEN";
-        this.title = title;
-        this.description = description;
         this.createdAt = Instant.now();
     }
 
@@ -57,21 +55,22 @@ public class Dispute {
     void onCreate() {
         if (id == null) id = UUID.randomUUID();
         if (createdAt == null) createdAt = Instant.now();
+        if (status == null) status = "OPEN";
     }
 
     public UUID getId() { return id; }
     public UUID getOrgId() { return orgId; }
     public UUID getAssetId() { return assetId; }
-    public UUID getTransferId() { return transferId; }
-    public UUID getRaisedBy() { return raisedBy; }
-    public String getStatus() { return status; }
-    public String getTitle() { return title; }
-    public String getDescription() { return description; }
+    public UUID getFiledBy() { return filedBy; }
+    public String getReason() { return reason; }
+    public String getResolution() { return resolution; }
+    public UUID getResolvedBy() { return resolvedBy; }
+    public Instant getResolvedAt() { return resolvedAt; }
     public Instant getCreatedAt() { return createdAt; }
-    public Instant getClosedAt() { return closedAt; }
+    public String getStatus() { return status; }
 
-    public void close() {
-        this.status = "CLOSED";
-        this.closedAt = Instant.now();
-    }
+    public void setResolution(String resolution) { this.resolution = resolution; }
+    public void setResolvedBy(UUID resolvedBy) { this.resolvedBy = resolvedBy; }
+    public void setResolvedAt(Instant resolvedAt) { this.resolvedAt = resolvedAt; }
+    public void setStatus(String status) { this.status = status; }
 }

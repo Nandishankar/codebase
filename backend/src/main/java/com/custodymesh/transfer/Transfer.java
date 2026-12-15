@@ -27,7 +27,7 @@ public class Transfer {
     @Column(nullable = false, length = 32)
     private String state;
 
-    @Column(name = "offer_json", nullable = false, columnDefinition = "jsonb")
+    @Column(name = "offer_json", nullable = false)
     private String offerJson;
 
     @Column(name = "sender_sig", nullable = false)

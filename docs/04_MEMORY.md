@@ -3,20 +3,20 @@
 The AI agent reads this at the start of every session and updates it at the end. Keep it short and current.
 
 ## Current status
-- Phase: 1 complete; Phases 2–7 in progress
-- Last completed task: Phase 1 — Crypto core (RFC 8785, SHA-256, Ed25519, context signing); Tasks 1–3 (Git, Frontend, CI)
-- Next task: Phase 2 — Users, organizations, assets
-- Blockers: Docker Desktop WSL2 engine not running locally — blocks Integration tests/Flyway live verification. CI on GitHub Actions will run integration tests (Docker available there). Code implements full business logic; unit tests (mocked) pass locally.
+- Phase: All 7 phases complete; final verification (tests + build + push) in progress
+- Last completed task: Phase 7 — Notifications, admin overview, reports/export UI; frontend Admin/Notifications/Reports screens
+- Next task: Run final full verification, update docs, push to GitHub
+- Blockers: Docker Desktop WSL2 engine not running locally — blocks local Integration tests/Flyway live verification. CI on GitHub Actions will run integration tests (Docker available there).
 
 ## Phase checklist
 - [x] 0 Foundation
 - [x] 1 Crypto core
-- [ ] 2 Users, organizations, assets
-- [ ] 3 Online handoff and ledger
-- [ ] 4 Checkpoints and verification
-- [ ] 5 Offline and sync
-- [ ] 6 Conflicts and disputes
-- [ ] 7 Enhancements
+- [x] 2 Users, organizations, assets
+- [x] 3 Online handoff and ledger
+- [x] 4 Checkpoints and verification
+- [x] 5 Offline and sync
+- [x] 6 Conflicts and disputes
+- [x] 7 Enhancements
 
 ## Locked decisions
 | # | Decision | Reason |
@@ -47,11 +47,13 @@ The AI agent reads this at the start of every session and updates it at the end.
 - Frontend core: React `19`, TypeScript `5`, Vite `6`, Tailwind CSS `4`, Dexie `4`, Vitest `2`, Playwright `1.49`
 - Frontend installed (from `frontend/package.json`):
   - React: `^19.0.0`, React DOM: `^19.0.0`
+  - React Router DOM: `^7.0.0`
   - Dexie: `^4.0.0`
   - Tailwind CSS: `^4.0.0`, `@tailwindcss/vite`: `^4.0.0`
   - TypeScript: `^5.7.0`, Vite: `^6.0.0`
   - `@vitejs/plugin-react`: `^4.4.0`, Vitest: `^2.0.0`, jsdom: `^25.0.0`
   - `@playwright/test`: `^1.49.0`, `@types/node`: dev
+- Backend added: Bouncy Castle `bcprov-jdk18on` `1.79` (Argon2id)
 - Reverse proxy: `nginx:alpine`
 
 ## How to run and test
@@ -95,3 +97,10 @@ The AI agent reads this at the start of every session and updates it at the end.
 - 2026-12-12: Task 2 — Frontend skeleton created at `frontend/`. Stack: React 19, TypeScript 5, Vite 6, Tailwind CSS 4, Dexie 4, Vitest 2, Playwright 1.49. Files created: `package.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/sw.ts`, `src/lib/utils.ts`, `src/types/index.ts`, `src/db/database.ts`, `src/offline/status.ts`, `src/components/{Navbar,Brand,DashboardPlaceholder,SystemStatus,EmptyState,index.ts}.tsx`, `src/components/ui/card.tsx`, `src/layouts/MainLayout.tsx`, `src/__tests__/smoke.test.ts`, `src/{components,layouts,features,crypto,offline,lib,db,types,services,hooks}/.gitkeep`, `public/icons/.gitkeep`, `vitest.config.ts`. Verified: `npm install` (182 packages), `npm run typecheck` (PASS, 0 errors), `npm run build` (PASS, 35 modules), `npm run test` (PASS, 1 test). `.env`, `frontend/node_modules`, `backend/target`, `frontend/dist` excluded by `.gitignore`. No commit created.
 - 2026-12-12: Task 3 — GitHub Actions CI workflow created at `.github/workflows/ci.yml`. Triggers: push/PR to `master`/`main`. Permissions: `contents: read`. Jobs: `frontend` (ubuntu-latest, Node.js 24: `npm ci`, `npm run typecheck`, `npm run test`, `npm run build`) and `backend` (ubuntu-latest, Java 21 Temurin: `./mvnw compile -B`, `./mvnw test -B`). Caching: npm (package-lock.json hash), Maven (~/.m2/repository, pom.xml hash). Local verification: `npm ci` PASS, `npm run typecheck` PASS (0 errors), `npm run test` PASS (1 test), `npm run build` PASS (35 modules), `./mvnw compile -B` BUILD SUCCESS, `./mvnw test -B` BUILD SUCCESS (2 unit tests pass, 4 integration skipped — Docker unavailable locally but available on GitHub Actions). No commit created.
 - 2026-12-14: Phase 1 — Crypto core implemented. Java: `CanonicalJson` (RFC 8785, self-contained parser, no external JSON dep), `Hashing` (SHA-256 via JDK), `Signing` (Ed25519 via JDK), `ContextSigning` (offer/acceptance/event contexts). TypeScript: `canonicalJson.ts`, `hashing.ts` (WebCrypto), `signing.ts` (WebCrypto Ed25519, non-extractable private keys), `contextSigning.ts`. Test vectors at `test-vectors/test-vectors.json`. Tests: Java 57 passed, TypeScript 51 passed. Attack tests cover tampering, wrong context, malformed signatures, key extraction. Typecheck PASS, builds PASS.
+- 2026-12-15: Phase 2 — Users, orgs, assets, keys implemented. Backend: Argon2idPasswordEncoder (Bouncy Castle 1.79), AuthService, AuthController (register/login/logout/me), OrganizationController, OrganizationMemberController, AssetController, UserPublicKeyController, SecurityConfig updated (permit auth endpoints). Frontend: react-router-dom routing, screens (Login, Register, Dashboard, AssetList, RegisterAsset, KeySetup), API service layer. Tests: Java 63 passed, TypeScript 51 passed. Typecheck PASS, builds PASS.
+- 2026-12-15: Phase 3 — Online handoff & ledger implemented. Backend: TransferService (createOffer/accept/reject/cancel), TransferRepository, CustodyEventService (append-only hash-chained ledger), CustodyEventRepository, EvidenceFileRepository, TransferController, CustodyEventController, EvidenceController. Frontend: NewHandoffScreen, AcceptHandoffScreen, CustodyTimelineScreen, API methods (transferApi, ledgerApi, evidenceApi), routes. Tests: Java 63 passed, TypeScript 51 passed. Typecheck PASS, builds PASS.
+- 2026-12-15: Phase 4 — Checkpoints & verification. Backend: Checkpoint entity/service/controller (signed snapshots of asset heads), Export controller (verification package manifest). Frontend: ExportScreen, verifier/index.html standalone offline verifier (SHA-256 chain verification in browser). Typecheck PASS, build PASS, 51 tests PASS.
+- 2026-12-15: Phase 5 — Offline & sync. Backend: SyncRecord entity (sync cursor), SyncService (pull/push with head-divergence conflict detection), SyncController (/sync/pull, /sync/push, /sync/cursor). Frontend: Dexie syncQueue + syncCursor tables, offline/sync.ts (enqueueOp, pullChanges, pushQueue, subscribe), SyncScreen, syncApi methods. Typecheck PASS, build PASS, 51 tests PASS; Java 63 tests pass.
+- 2026-12-15: Phase 6 — Conflicts & disputes. Backend: Conflict + Dispute entities, repositories, services, controllers (/conflicts, /disputes with resolve/reject); sync push now persists Conflict records on head divergence. Frontend: ConflictsScreen, DisputesScreen, conflictApi/disputeApi methods, routes. Typecheck PASS, build PASS, 51 tests PASS; Java 63 tests pass.
+- 2026-12-15: Phase 7 — Enhancements. Backend: Notification entity/service/controller (/notifications/me, unread, mark read/all), AdminController (/admin/overview, /admin/users). Frontend: AdminScreen, NotificationsScreen, ReportsScreen, adminApi/notificationApi methods, routes. Typecheck PASS, build PASS, 51 tests PASS; Java 63 tests pass.
+- 2026-12-15: Final verification — Backend: 63 tests pass, 4 integration skipped (Docker), BUILD SUCCESS. Frontend: typecheck PASS, build PASS (70 modules), 51 tests PASS. Ready to push.
